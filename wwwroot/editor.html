@@ -3,60 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OPC Dashboard — Редактор</title>
-<script src="libs/tw.js"></script>
-<link href="libs/css2.css" rel="stylesheet">
-<link rel="stylesheet" href="libs/all.min.css">
+<meta name="color-scheme" content="dark light">
+<title>OPC Web — редактор</title>
+<link rel="stylesheet" href="libs/fonts.css">
+<link rel="icon" type="image/svg+xml" id="favicon" href="favicon.svg">
 <link rel="stylesheet" href="libs/styles.css">
-<script>
-tailwind.config = { theme: { extend: { fontFamily: {
-    mono: ['"JetBrains Mono"', 'monospace'],
-    sans: ['"Manrope"', 'sans-serif'],
-}}}};
-</script>
 </head>
 <body class="font-sans">
-
+<!-- SVG Sprite -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+  </symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+  </symbol>
+  <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+  <symbol id="icon-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m18 15-6-6-6 6"/>
+  </symbol>
+  <symbol id="icon-pen-to-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14"/><path d="M12 5v14"/>
+  </symbol>
+  <symbol id="icon-cloud-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/>
+  </symbol>
+  <symbol id="icon-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>
+  </symbol>
+  <symbol id="icon-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>
+  </symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+  </symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+  </symbol>
+  <symbol id="icon-xmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+  </symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+  </symbol>
+  <symbol id="icon-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+</svg>
 <!-- Тулбар -->
 <header class="toolbar">
     <div class="flex items-center gap-3">
         <div class="toolbar-logo">
-            <div class="toolbar-logo-dot"></div>
-            <span class="toolbar-logo-text">OPC Dashboard</span>
+            <img class="toolbar-logo-icon" src="favicon.svg" alt="">
+            <span class="toolbar-logo-text">OPC Web</span>
         </div>
         <div class="poll-status" id="poll-status">
             <div class="poll-dot" id="poll-dot"></div>
-            <span id="poll-label">не подключено</span>
+            <span id="poll-label">подключение…</span>
         </div>
     </div>
     <div class="toolbar-actions">
         <button class="toolbar-btn" onclick="addBlock()" title="Добавить блок">
-            <i class="fas fa-plus"></i> Блок
+            <svg class="icon"><use href="#icon-plus"></use></svg> Блок
         </button>
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn" onclick="exportDashboard()" title="Экспорт JSON">
-            <i class="fas fa-download"></i> Экспорт
+            <svg class="icon"><use href="#icon-download"></use></svg> Экспорт
         </button>
         <button class="toolbar-btn" onclick="deployDashboard()" title="Деплой на сервер">
-            <i class="fas fa-cloud-arrow-up"></i> Деплой
+            <svg class="icon"><use href="#icon-cloud-arrow-up"></use></svg> Деплой
         </button>
         <button class="toolbar-btn" onclick="document.getElementById('import-input').click()" title="Импорт JSON">
-            <i class="fas fa-upload"></i> Импорт
+            <svg class="icon"><use href="#icon-upload"></use></svg> Импорт
         </button>
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn" id="url-btn" onclick="openUrlModal()" title="Источник данных">
-            <i class="fas fa-plug"></i> Источник
+            <svg class="icon"><use href="#icon-plug"></use></svg> Источник
         </button>
         <button class="toolbar-btn" onclick="openDataModal()" title="Панель данных">
-            <i class="fas fa-database"></i> Данные
+            <svg class="icon"><use href="#icon-database"></use></svg> Данные
         </button>
         <div class="toolbar-sep"></div>
         <button class="toolbar-btn" onclick="toggleTheme()" title="Переключить тему">
-            <i class="fas fa-sun" id="theme-icon"></i>
+            <svg class="icon" id="theme-icon"><use href="#icon-sun"></use></svg>
         </button>
         <div class="toolbar-sep"></div>
-        <a href="index.html" class="toolbar-btn" title="Открыть просмотр" style="text-decoration:none;">
-            <i class="fas fa-eye"></i> Просмотр
+        <a href="index.html" class="toolbar-btn" title="Открыть просмотр">
+            <svg class="icon"><use href="#icon-eye"></use></svg> Просмотр
         </a>
     </div>
     <input type="file" id="import-input" accept=".json" onchange="handleImport(event)">
@@ -75,19 +120,19 @@ tailwind.config = { theme: { extend: { fontFamily: {
             <label>Заголовок</label>
             <input type="text" id="bm-title" placeholder="Введите заголовок">
         </div>
-                <div class="modal-field" style="display:flex; gap:12px;">
-            <div style="flex:1;">
+        <div class="modal-field color-row">
+            <div class="color-cell">
                 <label>Цвет заголовка</label>
-                <div style="display:flex; gap:4px; align-items:center;">
-                    <input type="color" id="bm-header-color" value="#0e1512" data-active="false" style="width:40px; height:36px; padding:2px; cursor:pointer; border-radius:4px; border:1px solid var(--border); opacity:0.5;" onchange="this.dataset.active='true'; this.style.opacity='1';">
-                    <button type="button" class="btn-secondary" onclick="resetBlockColor('header')" style="padding:8px; font-size:11px; flex:1;">Сброс</button>
+                <div class="color-line">
+                    <input type="color" id="bm-header-color" class="color-input" value="#21262d" data-active="false" style="opacity:0.5;">
+                    <button type="button" class="btn-secondary color-reset" onclick="resetBlockColor('header')">Сброс</button>
                 </div>
             </div>
-            <div style="flex:1;">
+            <div class="color-cell">
                 <label>Цвет фона блока</label>
-                <div style="display:flex; gap:4px; align-items:center;">
-                    <input type="color" id="bm-body-color" value="#141e19" data-active="false" style="width:40px; height:36px; padding:2px; cursor:pointer; border-radius:4px; border:1px solid var(--border); opacity:0.5;" onchange="this.dataset.active='true'; this.style.opacity='1';">
-                    <button type="button" class="btn-secondary" onclick="resetBlockColor('body')" style="padding:8px; font-size:11px; flex:1;">Сброс</button>
+                <div class="color-line">
+                    <input type="color" id="bm-body-color" class="color-input" value="#161b22" data-active="false" style="opacity:0.5;">
+                    <button type="button" class="btn-secondary color-reset" onclick="resetBlockColor('body')">Сброс</button>
                 </div>
             </div>
         </div>
@@ -158,7 +203,7 @@ tailwind.config = { theme: { extend: { fontFamily: {
         <div class="modal-title">Настройка источника данных</div>
         <div class="modal-field">
             <label>URL API (GET, ответ — JSON массив)</label>
-            <input type="text" id="um-url" placeholder="http://192.168.1.10:8080/opc/tags">
+            <input type="text" id="um-url" placeholder="http://127.0.0.1:8085/api/tags">
         </div>
         <div class="modal-field">
             <label>Интервал опроса (мс)</label>
@@ -177,9 +222,9 @@ tailwind.config = { theme: { extend: { fontFamily: {
 <div class="toast-container" id="toast-container"></div>
 <!-- Модалка: Данные OPC -->
 <div class="modal-overlay" id="data-modal">
-    <div class="modal-box" style="max-width: 600px; max-height: 80vh; display: flex; flex-direction: column;">
+    <div class="modal-box modal-box-wide">
         <div class="modal-title">Входящие данные OPC</div>
-        <div id="data-modal-content" class="data-panel-content" style="flex: 1; overflow-y: auto; background: var(--surface); border-radius: 4px; padding: 12px;">Нет данных</div>
+        <div id="data-modal-content" class="data-panel-content data-modal-content">Нет данных</div>
         <div class="modal-btns">
             <div class="flex-1"></div>
             <button class="btn-secondary" onclick="closeModal('data-modal')">Закрыть</button>

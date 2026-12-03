@@ -1,0 +1,97 @@
+/* manrope-300 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 300;
+  src: url('fonts/manrope-v20-cyrillic_latin-300.woff2') format('woff2'); 
+}
+/* manrope-regular - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  src: url('fonts/manrope-v20-cyrillic_latin-regular.woff2') format('woff2'); 
+}
+/* manrope-500 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  src: url('fonts/manrope-v20-cyrillic_latin-500.woff2') format('woff2'); 
+}
+/* manrope-600 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  src: url('fonts/manrope-v20-cyrillic_latin-600.woff2') format('woff2'); 
+}
+/* manrope-700 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  src: url('fonts/manrope-v20-cyrillic_latin-700.woff2') format('woff2'); 
+}
+/* manrope-800 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  src: url('fonts/manrope-v20-cyrillic_latin-800.woff2') format('woff2'); 
+}
+
+/* jetbrains-mono-300 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 300;
+  src: url('fonts/jetbrains-mono-v24-cyrillic_latin-300.woff2') format('woff2'); 
+}
+/* jetbrains-mono-regular - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  src: url('fonts/jetbrains-mono-v24-cyrillic_latin-regular.woff2') format('woff2'); 
+}
+/* jetbrains-mono-500 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  src: url('fonts/jetbrains-mono-v24-cyrillic_latin-500.woff2') format('woff2'); 
+}
+/* jetbrains-mono-600 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  src: url('fonts/jetbrains-mono-v24-cyrillic_latin-600.woff2') format('woff2'); 
+}
+/* jetbrains-mono-700 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  src: url('fonts/jetbrains-mono-v24-cyrillic_latin-700.woff2') format('woff2'); 
+}
+/* jetbrains-mono-800 - cyrillic_latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 800;
+  src: url('fonts/jetbrains-mono-v24-cyrillic_latin-800.woff2') format('woff2'); 
+}

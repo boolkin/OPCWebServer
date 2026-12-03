@@ -1,0 +1,10 @@
+# Батники должны сохранять CRLF: cmd.exe ненадёжно разбирает LF-only файлы.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Двоичные файлы
+*.dll binary
+*.exe binary
+*.ico binary
+*.woff2 binary
+*.pdb binary

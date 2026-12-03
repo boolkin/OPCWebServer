@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "serverUrl": "http://127.0.0.1:8085/api/tags",
+  "pollInterval": 2000,
+  "blocks": [
+    {
+      "id": "block-1",
+      "title": "Новый блок",
+      "headerColor": null,
+      "bodyColor": null,
+      "x": 205,
+      "y": 50,
+      "w": 325,
+      "h": 85,
+      "z": 2,
+      "widgets": [
+        {
+          "id": "widget-1",
+          "type": "value",
+          "addr": "numeric.saw.int8",
+          "label": "Пила",
+          "units": "мм",
+          "addr2": "",
+          "units2": "",
+          "sep": "/",
+          "precision": 0
+        },
+        {
+          "id": "widget-4",
+          "type": "value",
+          "addr": "numeric.sin.int16",
+          "label": "Синус",
+          "units": "%",
+          "addr2": "",
+          "units2": "",
+          "sep": "/",
+          "precision": 0
+        },
+        {
+          "id": "widget-5",
+          "type": "bool",
+          "addr": "storage.bool.reg01",
+          "label": "Авто режим",
+          "units": "",
+          "addr2": "",
+          "units2": "",
+          "sep": "/",
+          "precision": 0
+        }
+      ]
+    }
+  ]
+}

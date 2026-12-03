@@ -1,82 +1,15 @@
-# Compiled and build artifacts
-*.o
-*.obj
-*.exe
-*.dll
-*.so
-*.a
-*.out
+# Сборка
 
-# Dependencies
+Мусор компиляции и локальные файлы. В репозитории остаются только исходники,
+сторонние библиотеки OPC и wwwroot.
+build/
 bin/
 obj/
-Debug/
-Release/
-packages/
-node_modules/
-.nuget/
-
-# Logs and temp files
-*.log
+*.user
+*.suo
+*.pdb
 *.tmp
-*.swp
+*.bak
+*.broken-*
+src/packages/
 
-# Environment
-.env
-.env.local
-*.env.*
-
-# Editors
-.vscode/
-.idea/
-*.userprefs
-
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# Build outputs
-build/
-dist/
-target/
-out/
-_output/
-
-# Test and coverage
-coverage/
-htmlcov/
-.coverage
-*.coverage
-
-# Cache directories
-__pycache__/
-.cache/
-.mypy_cache/
-.pytest_cache/
-.gradle/
-.julia/
-zig-cache/
-
-# Archives
-*.zip
-*.gz
-*.tar
-*.tgz
-*.bz2
-*.xz
-*.7z
-*.rar
-*.zst
-*.lz4
-*.lzh
-*.cab
-*.arj
-*.rpm
-*.deb
-*.Z
-*.lz
-*.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst

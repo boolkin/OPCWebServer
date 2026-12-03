@@ -1,306 +1,223 @@
-// ============================================================
-// СОСТОЯНИЕ РЕДАКТОРА
-// ============================================================
-var canvas = document.getElementById('dashboard-canvas');
+﻿/* ============================================================
+   Редактор дашборда.
+   Отрисовка, конфиг и опрос — в common.js; здесь только
+   интерактивность: модалки, drag&drop, ресайз, импорт/деплой.
+   ============================================================ */
 
-var modalBlockId = null;
-var modalWidgetBlockId = null;
-var modalWidgetId = null;
+state.interactive = true;
+state.onBlockRendered = decorateBlock;
+
+var modal = { blockId: null, widgetBlockId: null, widgetId: null };
 var blockDrag = null;
 var blockResize = null;
 var widgetDragData = null;
 
-// ============================================================
-// ГЕНЕРАТОРЫ ID
-// ============================================================
-function genBlockId() { return 'block-' + (state.nextBlockId++); }
-function genWidgetId() { return 'widget-' + (state.nextWidgetId++); }
-
-// ============================================================
-// МОДАЛКИ
-// ============================================================
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) {
-    document.getElementById(id).classList.remove('active');
-    modalBlockId = null;
-    modalWidgetBlockId = null;
-    modalWidgetId = null;
+/* ============================================================
+   МОДАЛКИ
+   ============================================================ */
+function openModal(id) {
+    var element = document.getElementById(id);
+    if (element) element.classList.add('active');
 }
 
-document.querySelectorAll('.modal-overlay').forEach(function(el) {
-    el.addEventListener('mousedown', function(e) { if (e.target === el) closeModal(el.id); });
-});
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-overlay.active').forEach(function(m) { closeModal(m.id); });
-    }
+function closeModal(id) {
+    var element = document.getElementById(id);
+    if (element) element.classList.remove('active');
+
+    modal.blockId = null;
+    modal.widgetBlockId = null;
+    modal.widgetId = null;
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
+    overlay.addEventListener('mousedown', function (event) {
+        if (event.target === overlay) closeModal(overlay.id);
+    });
 });
 
-// ============================================================
-// БЛОКИ
-// ============================================================
-function addBlock(title, x, y, w, h) {
-    var block = {
-        id: genBlockId(),
-        title: title || 'Новый блок',
-        x: snap(x != null ? x : 40 + Math.random() * 200),
-        y: snap(y != null ? y : 40 + Math.random() * 200),
-        w: snap(w || 320),
-        h: snap(h || 200),
-        widgets: [],
-        z: state.blocks.length + 1,
-    };
+// Пользователь выбрал свой цвет — включаем его (флаг active читает saveBlockModal).
+['bm-header-color', 'bm-body-color'].forEach(function (id) {
+    var input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener('input', function () {
+        this.dataset.active = 'true';
+        this.style.opacity = '1';
+    });
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.modal-overlay.active').forEach(function (overlay) {
+        closeModal(overlay.id);
+    });
+});
+
+/* ============================================================
+   БЛОКИ
+   ============================================================ */
+function maxZ() {
+    var max = 0;
+    for (var i = 0; i < state.blocks.length; i++) {
+        if (state.blocks[i].z > max) max = state.blocks[i].z;
+    }
+    return max;
+}
+
+function addBlock() {
+    var block = normalizeBlock({
+        title: 'Новый блок',
+        x: 40 + Math.random() * 200,
+        y: 40 + Math.random() * 200,
+        w: 320,
+        h: 200,
+        widgets: []
+    });
+    block.z = maxZ() + 1;
+
     state.blocks.push(block);
     renderBlock(block);
-    return block;
 }
 
 function removeBlock(blockId) {
-    state.blocks = state.blocks.filter(function(b) { return b.id !== blockId; });
-    var el = document.getElementById(blockId);
-    if (el) el.remove();
+    var kept = [];
+
+    for (var i = 0; i < state.blocks.length; i++) {
+        var block = state.blocks[i];
+        if (block.id !== blockId) { kept.push(block); continue; }
+
+        // Убираем ссылки на DOM удалённых виджетов, иначе они обновляются впустую.
+        for (var w = 0; w < block.widgets.length; w++) delete state.els[block.widgets[w].id];
+    }
+    state.blocks = kept;
+
+    var element = document.getElementById(blockId);
+    if (element && element.parentNode) element.parentNode.removeChild(element);
 }
 
-function renderBlock(block) {
-    var old = document.getElementById(block.id);
-    if (old) old.remove();
-
-    var el = document.createElement('div');
-    el.className = 'dash-block';
-    el.id = block.id;
-    el.style.left = block.x + 'px';
-    el.style.top = block.y + 'px';
-    el.style.width = block.w + 'px';
-    el.style.height = block.h + 'px';
-    el.style.zIndex = block.z;
-    
-    el.innerHTML =
-        '<div class="block-header" data-drag-handle>' +
-            '<span class="block-title">' + escHtml(block.title) + '</span>' +
-            '<div class="block-actions">' +
-                '<button class="btn-edit" title="Настройки" data-action="edit"><i class="fas fa-cog"></i></button>' +
-                '<button class="btn-del" title="Удалить" data-action="delete"><i class="fas fa-times"></i></button>' +
-            '</div>' +
-        '</div>' +
-        '<div class="widgets-container" data-widgets-drop></div>' +
-        '<div class="resize-handle" data-resize-handle></div>';
-    // Применение пользовательских цветов
-    if (block.bodyColor) {
-        el.style.backgroundColor = block.bodyColor;
+function closestAction(node) {
+    while (node && node !== document) {
+        if (node.getAttribute && node.getAttribute('data-action')) return node;
+        node = node.parentNode;
     }
-    var headerEl = el.querySelector('.block-header');
-    if (block.headerColor) {
-        headerEl.style.backgroundColor = block.headerColor;
-        // Автоматический контраст текста в зависимости от цвета заголовка
-        var isLightBg = getContrastYIQ(block.headerColor) === 'dark';
-        var textColor = isLightBg ? 'var(--bg)' : 'var(--fg-dim)';
-        var btnColor = isLightBg ? 'var(--fg)' : 'var(--fg-dim)';
-        headerEl.querySelector('.block-title').style.color = textColor;
-        headerEl.querySelectorAll('.block-actions button').forEach(function(b) {
-            b.style.color = btnColor;
+    return null;
+}
+
+function decorateBlock(block, element) {
+    var header = element.querySelector('[data-drag-handle]');
+    var container = element.querySelector('[data-widgets-drop]');
+    var resize = element.querySelector('[data-resize-handle]');
+
+    var editButton = element.querySelector('[data-action="edit"]');
+    if (editButton) {
+        editButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+            openBlockModal(block.id);
         });
     }
-    var wc = el.querySelector('[data-widgets-drop]');
-    block.widgets.forEach(function(w) { wc.appendChild(renderWidget(block, w)); });
 
-    var addBtn = document.createElement('button');
-    addBtn.className = 'add-widget-btn';
-    addBtn.innerHTML = '<i class="fas fa-plus"></i>';
-    addBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        openWidgetModal(block.id, null);
-    });
-    wc.appendChild(addBtn);
+    var deleteButton = element.querySelector('[data-action="delete"]');
+    if (deleteButton) {
+        deleteButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+            removeBlock(block.id);
+            toast('Блок удалён', 'info');
+        });
+    }
 
-    // Двойной клик по заголовку
-    el.querySelector('[data-drag-handle]').addEventListener('dblclick', function(e) {
-        if (e.target.closest('[data-action]')) return;
+    header.addEventListener('dblclick', function (event) {
+        if (closestAction(event.target)) return;
         openBlockModal(block.id);
     });
-    el.querySelector('[data-action="edit"]').addEventListener('click', function(e) {
-        e.stopPropagation();
-        openBlockModal(block.id);
-    });
-    el.querySelector('[data-action="delete"]').addEventListener('click', function(e) {
-        e.stopPropagation();
-        removeBlock(block.id);
-        toast('Блок удалён', 'info');
+
+    header.addEventListener('mousedown', function (event) {
+        if (event.button !== 0 || closestAction(event.target)) return;
+
+        block.z = maxZ() + 1;
+        element.style.zIndex = block.z;
+        blockDrag = {
+            blockId: block.id,
+            startX: event.clientX,
+            startY: event.clientY,
+            origX: block.x,
+            origY: block.y
+        };
+        element.classList.add('dragging-block');
+        event.preventDefault();
     });
 
-    // Drag блока
-    el.querySelector('[data-drag-handle]').addEventListener('mousedown', function(e) {
-        if (e.target.closest('[data-action]')) return;
-        if (e.button !== 0) return;
-        block.z = Math.max.apply(null, state.blocks.map(function(b) { return b.z; })) + 1;
-        el.style.zIndex = block.z;
-        blockDrag = { blockId: block.id, startX: e.clientX, startY: e.clientY, origX: block.x, origY: block.y };
-        el.classList.add('dragging-block');
-        e.preventDefault();
-    });
-
-    // Resize блока
-    el.querySelector('[data-resize-handle]').addEventListener('mousedown', function(e) {
-        if (e.button !== 0) return;
-        blockResize = { blockId: block.id, startX: e.clientX, startY: e.clientY, origW: block.w, origH: block.h };
-        e.preventDefault();
-        e.stopPropagation();
-    });
-
-    // Drop виджетов
-    wc.addEventListener('dragover', function(e) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        wc.querySelectorAll('.insert-before,.insert-after').forEach(function(w) {
-            w.classList.remove('insert-before', 'insert-after');
+    if (resize) {
+        resize.addEventListener('mousedown', function (event) {
+            if (event.button !== 0) return;
+            blockResize = {
+                blockId: block.id,
+                startX: event.clientX,
+                startY: event.clientY,
+                origW: block.w,
+                origH: block.h
+            };
+            event.preventDefault();
+            event.stopPropagation();
         });
-        var idx = getWidgetInsertIndex(wc, e.clientX);
-        var widgets = Array.from(wc.querySelectorAll('.widget'));
-        if (idx < widgets.length) widgets[idx].classList.add('insert-before');
-        else if (widgets.length > 0) widgets[widgets.length - 1].classList.add('insert-after');
-    });
-    wc.addEventListener('dragleave', function(e) {
-        if (!wc.contains(e.relatedTarget)) {
-            wc.querySelectorAll('.insert-before,.insert-after').forEach(function(w) {
-                w.classList.remove('insert-before', 'insert-after');
-            });
-        }
-    });
-    wc.addEventListener('drop', function(e) {
-        e.preventDefault();
-        wc.querySelectorAll('.insert-before,.insert-after').forEach(function(w) {
-            w.classList.remove('insert-before', 'insert-after');
+    }
+
+    var addButton = element.querySelector('.add-widget-btn');
+    if (addButton) {
+        addButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+            openWidgetModal(block.id, null);
         });
-        if (!widgetDragData) return;
-        var srcBlock = state.blocks.find(function(b) { return b.id === widgetDragData.srcBlockId; });
-        if (!srcBlock) return;
-        var wIdx = srcBlock.widgets.findIndex(function(w) { return w.id === widgetDragData.widgetId; });
-        if (wIdx === -1) return;
-        var widget = srcBlock.widgets.splice(wIdx, 1)[0];
-        var dstBlock = state.blocks.find(function(b) { return b.id === block.id; });
-        if (!dstBlock) return;
-        var insertIdx = getWidgetInsertIndex(wc, e.clientX);
-        if (widgetDragData.srcBlockId === block.id && wIdx < insertIdx) insertIdx--;
-        insertIdx = Math.max(0, Math.min(insertIdx, dstBlock.widgets.length));
-        dstBlock.widgets.splice(insertIdx, 0, widget);
-        if (widgetDragData.srcBlockId !== block.id) renderBlock(srcBlock);
-        renderBlock(block);
-        widgetDragData = null;
+    }
+
+    var widgets = element.querySelectorAll('.widget');
+    for (var i = 0; i < widgets.length; i++) {
+        bindWidget(block, widgets[i]);
+    }
+
+    container.addEventListener('dragover', function (event) { onDragOver(event, container); });
+    container.addEventListener('dragleave', function (event) {
+        if (!container.contains(event.relatedTarget)) clearInsertMarks(container);
+    });
+    container.addEventListener('drop', function (event) { onDrop(event, block, container); });
+}
+
+function bindWidget(block, element) {
+    var widgetId = element.id;
+    element.draggable = true;
+
+    element.addEventListener('click', function (event) {
+        event.stopPropagation();
+        openWidgetModal(block.id, widgetId);
     });
 
-    canvas.appendChild(el);
-}
-
-// ============================================================
-// МОДАЛКА БЛОКА
-// ============================================================
-function openBlockModal(blockId) {
-    var block = state.blocks.find(function(b) { return b.id === blockId; });
-    if (!block) return;
-    modalBlockId = blockId;
-    document.getElementById('bm-title').value = block.title;
-    var hInput = document.getElementById('bm-header-color');
-    var bInput = document.getElementById('bm-body-color');
-    hInput.value = block.headerColor || '#0e1512';
-    bInput.value = block.bodyColor || '#141e19';
-    hInput.dataset.active = block.headerColor ? 'true' : 'false';
-    bInput.dataset.active = block.bodyColor ? 'true' : 'false';
-    hInput.style.opacity = block.headerColor ? '1' : '0.5';
-    bInput.style.opacity = block.bodyColor ? '1' : '0.5';
-    openModal('block-modal');
-    setTimeout(function() { document.getElementById('bm-title').focus(); }, 100);
-}
-
-function resetBlockColor(type) {
-    var input = document.getElementById('bm-' + type + '-color');
-    input.dataset.active = 'false';
-    input.style.opacity = '0.5';
-}
-
-function saveBlockModal() {
-    var block = state.blocks.find(function(b) { return b.id === modalBlockId; });
-    if (!block) return;
-    block.title = document.getElementById('bm-title').value.trim() || 'Без названия';
-    var hInput = document.getElementById('bm-header-color');
-    var bInput = document.getElementById('bm-body-color');
-    block.headerColor = hInput.dataset.active === 'true' ? hInput.value : null;
-    block.bodyColor = bInput.dataset.active === 'true' ? bInput.value : null;
-    renderBlock(block);
-    closeModal('block-modal');
-}
-
-function deleteBlockFromModal() {
-    removeBlock(modalBlockId);
-    toast('Блок удалён', 'info');
-    closeModal('block-modal');
-}
-
-function copyBlockFromModal() {
-    var block = state.blocks.find(function(b) { return b.id === modalBlockId; });
-    if (!block) return;
-    
-    // Глубокое копирование конфига блока
-    var copy = JSON.parse(JSON.stringify(block));
-    
-    // Генерируем новые ID
-    copy.id = genBlockId();
-    copy.title = block.title + ' (копия)';
-    copy.x = snap(block.x + 30);
-    copy.y = snap(block.y + 30);
-    copy.z = Math.max.apply(null, state.blocks.map(function(b) { return b.z; })) + 1;
-    
-    // Генерируем новые ID для всех виджетов внутри копии
-    copy.widgets.forEach(function(w) {
-        w.id = genWidgetId();
+    element.addEventListener('dragstart', function (event) {
+        widgetDragData = { srcBlockId: block.id, widgetId: widgetId };
+        element.classList.add('widget-dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', widgetId);
     });
-    
-    state.blocks.push(copy);
-    renderBlock(copy);
-    toast('Блок скопирован', 'info');
-    closeModal('block-modal');
-}
-// ============================================================
-// ВИДЖЕТЫ
-// ============================================================
-function createWidgetConfig(type, addr, label, units, addr2, units2, sep, precision) {
-    return {
-        id: genWidgetId(), type: type || 'value', addr: addr || '',
-        label: label || '', units: units || '',
-        addr2: addr2 || '', units2: units2 || '', sep: sep || '/',
-        precision: precision != null ? precision : 0,
-    };
+
+    element.addEventListener('dragend', function () {
+        element.classList.remove('widget-dragging');
+        clearInsertMarks(document);
+        setTimeout(function () { widgetDragData = null; }, 50);
+    });
 }
 
-function renderWidget(block, widget) {
-    var el = document.createElement('div');
-    el.className = 'widget';
-    el.id = widget.id;
-    el.draggable = true;
-    el.title = (widget.label || '') + '\n' + (widget.addr || '') + (widget.type === 'dual' ? ' | ' + (widget.addr2 || '') : '');
-    updateWidgetContent(el, widget);
-
-    el.addEventListener('click', function(e) {
-        e.stopPropagation();
-        openWidgetModal(block.id, widget.id);
-    });
-    el.addEventListener('dragstart', function(e) {
-        widgetDragData = { srcBlockId: block.id, widgetId: widget.id };
-        el.classList.add('widget-dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', widget.id);
-    });
-    el.addEventListener('dragend', function() {
-        el.classList.remove('widget-dragging');
-        document.querySelectorAll('.insert-before,.insert-after').forEach(function(w) {
-            w.classList.remove('insert-before', 'insert-after');
-        });
-        setTimeout(function() { widgetDragData = null; }, 50);
-    });
-    return el;
+/* ============================================================
+   DRAG & DROP ВИДЖЕТОВ
+   ============================================================ */
+function clearInsertMarks(scope) {
+    var marked = scope.querySelectorAll ? scope.querySelectorAll('.insert-before, .insert-after') : [];
+    for (var i = 0; i < marked.length; i++) {
+        marked[i].classList.remove('insert-before');
+        marked[i].classList.remove('insert-after');
+    }
 }
 
-function getWidgetInsertIndex(container, clientX) {
-    var widgets = Array.from(container.querySelectorAll('.widget:not(.widget-dragging)'));
+function getInsertIndex(container, clientX) {
+    var widgets = container.querySelectorAll('.widget:not(.widget-dragging)');
     if (widgets.length === 0) return 0;
+
     for (var i = 0; i < widgets.length; i++) {
         var rect = widgets[i].getBoundingClientRect();
         if (clientX < rect.left + rect.width / 2) return i;
@@ -308,33 +225,185 @@ function getWidgetInsertIndex(container, clientX) {
     return widgets.length;
 }
 
-// ============================================================
-// МОДАЛКА ВИДЖЕТА
-// ============================================================
-function openWidgetModal(blockId, widgetId) {
-    var block = state.blocks.find(function(b) { return b.id === blockId; });
-    if (!block) return;
-    modalWidgetBlockId = blockId;
-    var widget = widgetId ? block.widgets.find(function(w) { return w.id === widgetId; }) : null;
-    modalWidgetId = widget ? widget.id : null;
+function onDragOver(event, container) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
 
-    document.getElementById('wm-type').value = widget ? widget.type : 'value';
-    document.getElementById('wm-label').value = widget ? widget.label : '';
-    document.getElementById('wm-addr').value = widget ? widget.addr : '';
-    document.getElementById('wm-addr2').value = widget ? widget.addr2 : '';
-    document.getElementById('wm-units').value = widget ? widget.units : '';
-    document.getElementById('wm-precision').value = widget ? (widget.precision != null ? widget.precision : 0) : 0;
-    document.getElementById('wm-units2').value = widget ? widget.units2 : '';
-    document.getElementById('wm-sep').value = widget ? widget.sep : '/';
-    onWidgetTypeChange();
-    openModal('widget-modal');
-    setTimeout(function() { document.getElementById('wm-label').focus(); }, 100);
+    clearInsertMarks(container);
+
+    var index = getInsertIndex(container, event.clientX);
+    var widgets = container.querySelectorAll('.widget');
+    if (index < widgets.length) widgets[index].classList.add('insert-before');
+    else if (widgets.length > 0) widgets[widgets.length - 1].classList.add('insert-after');
 }
 
+function onDrop(event, block, container) {
+    event.preventDefault();
+    clearInsertMarks(container);
+
+    if (!widgetDragData) return;
+
+    var source = findBlock(widgetDragData.srcBlockId);
+    if (!source) return;
+
+    var sourceIndex = -1;
+    for (var i = 0; i < source.widgets.length; i++) {
+        if (source.widgets[i].id === widgetDragData.widgetId) { sourceIndex = i; break; }
+    }
+    if (sourceIndex === -1) return;
+
+    var widget = source.widgets.splice(sourceIndex, 1)[0];
+    var target = findBlock(block.id);
+    if (!target) {
+        source.widgets.splice(sourceIndex, 0, widget);
+        return;
+    }
+
+    var insertAt = getInsertIndex(container, event.clientX);
+    if (widgetDragData.srcBlockId === block.id && sourceIndex < insertAt) insertAt--;
+
+    if (insertAt < 0) insertAt = 0;
+    if (insertAt > target.widgets.length) insertAt = target.widgets.length;
+    target.widgets.splice(insertAt, 0, widget);
+
+    if (widgetDragData.srcBlockId !== block.id) renderBlock(source);
+    renderBlock(target);
+
+    widgetDragData = null;
+}
+
+/* ============================================================
+   МЫШЬ: перемещение и ресайз блока
+   ============================================================ */
+document.addEventListener('mousemove', function (event) {
+    if (blockDrag) {
+        var block = findBlock(blockDrag.blockId);
+        if (!block) return;
+
+        block.x = snap(Math.max(0, blockDrag.origX + event.clientX - blockDrag.startX));
+        block.y = snap(Math.max(0, blockDrag.origY + event.clientY - blockDrag.startY));
+
+        var element = document.getElementById(block.id);
+        if (element) {
+            element.style.left = block.x + 'px';
+            element.style.top = block.y + 'px';
+        }
+    }
+
+    if (blockResize) {
+        var resized = findBlock(blockResize.blockId);
+        if (!resized) return;
+
+        resized.w = snap(Math.max(140, blockResize.origW + event.clientX - blockResize.startX));
+        resized.h = snap(Math.max(80, blockResize.origH + event.clientY - blockResize.startY));
+
+        var box = document.getElementById(resized.id);
+        if (box) {
+            box.style.width = resized.w + 'px';
+            box.style.height = resized.h + 'px';
+        }
+    }
+});
+
+document.addEventListener('mouseup', function () {
+    if (blockDrag) {
+        var element = document.getElementById(blockDrag.blockId);
+        if (element) element.classList.remove('dragging-block');
+        blockDrag = null;
+    }
+    blockResize = null;
+});
+
+/* ============================================================
+   МОДАЛКА БЛОКА
+   ============================================================ */
+function cssColor(name, fallback) {
+    var value = getComputedStyle(document.documentElement).getPropertyValue(name);
+    value = (value || '').trim();
+    return value.charAt(0) === '#' ? value : fallback;
+}
+
+function setColorInput(input, color, cssName) {
+    if (!input) return;
+    input.value = color || cssColor(cssName || '--card', '#161b22');
+    input.dataset.active = color ? 'true' : 'false';
+    input.style.opacity = color ? '1' : '0.5';
+}
+
+function resetBlockColor(type) {
+    var input = document.getElementById('bm-' + type + '-color');
+    if (!input) return;
+    input.dataset.active = 'false';
+    input.style.opacity = '0.5';
+}
+
+function openBlockModal(blockId) {
+    var block = findBlock(blockId);
+    if (!block) return;
+
+    modal.blockId = blockId;
+
+    document.getElementById('bm-title').value = block.title;
+    setColorInput(document.getElementById('bm-header-color'), block.headerColor, '--panel');
+    setColorInput(document.getElementById('bm-body-color'), block.bodyColor, '--card');
+
+    openModal('block-modal');
+    setTimeout(function () { document.getElementById('bm-title').focus(); }, 100);
+}
+
+function saveBlockModal() {
+    var block = findBlock(modal.blockId);
+    if (!block) return;
+
+    var titleInput = document.getElementById('bm-title');
+    var headerInput = document.getElementById('bm-header-color');
+    var bodyInput = document.getElementById('bm-body-color');
+
+    block.title = titleInput.value.trim() || 'Без названия';
+    block.headerColor = headerInput.dataset.active === 'true' ? headerInput.value : null;
+    block.bodyColor = bodyInput.dataset.active === 'true' ? bodyInput.value : null;
+
+    renderBlock(block);
+    closeModal('block-modal');
+}
+
+function deleteBlockFromModal() {
+    removeBlock(modal.blockId);
+    toast('Блок удалён', 'info');
+    closeModal('block-modal');
+}
+
+function copyBlockFromModal() {
+    var block = findBlock(modal.blockId);
+    if (!block) return;
+
+    var copy = normalizeBlock(JSON.parse(JSON.stringify(block)));
+    copy.id = genBlockId();
+    copy.title = block.title + ' (копия)';
+    copy.x = snap(block.x + 30);
+    copy.y = snap(block.y + 30);
+    copy.z = maxZ() + 1;
+    copy.widgets = block.widgets.map(function (widget) {
+        var cloned = normalizeWidget(JSON.parse(JSON.stringify(widget)));
+        cloned.id = genWidgetId();
+        return cloned;
+    });
+
+    state.blocks.push(copy);
+    renderBlock(copy);
+
+    toast('Блок скопирован', 'info');
+    closeModal('block-modal');
+}
+
+/* ============================================================
+   МОДАЛКА ВИДЖЕТА
+   ============================================================ */
 function onWidgetTypeChange() {
     var type = document.getElementById('wm-type').value;
     var isDual = type === 'dual';
     var isNumeric = (type === 'value' || type === 'dual');
+
     document.getElementById('wm-addr2-field').style.display = isDual ? '' : 'none';
     document.getElementById('wm-units2-field').style.display = isDual ? '' : 'none';
     document.getElementById('wm-sep-field').style.display = isDual ? '' : 'none';
@@ -342,179 +411,142 @@ function onWidgetTypeChange() {
     document.getElementById('wm-precision-field').style.display = isNumeric ? '' : 'none';
 }
 
-function saveWidgetModal() {
-    var block = state.blocks.find(function(b) { return b.id === modalWidgetBlockId; });
+function openWidgetModal(blockId, widgetId) {
+    var block = findBlock(blockId);
     if (!block) return;
-    var config = createWidgetConfig(
-        document.getElementById('wm-type').value,
-        document.getElementById('wm-addr').value.trim(),
-        document.getElementById('wm-label').value.trim(),
-        document.getElementById('wm-units').value.trim(),
-        document.getElementById('wm-addr2').value.trim(),
-        document.getElementById('wm-units2').value.trim(),
-        document.getElementById('wm-sep').value.trim(),
-        parseInt(document.getElementById('wm-precision').value) || 0
-    );
-    if (modalWidgetId) {
-        var idx = block.widgets.findIndex(function(w) { return w.id === modalWidgetId; });
-        if (idx !== -1) { config.id = modalWidgetId; block.widgets[idx] = config; }
+
+    modal.widgetBlockId = blockId;
+
+    var widget = widgetId ? findWidget(block, widgetId) : null;
+    modal.widgetId = widget ? widget.id : null;
+
+    document.getElementById('wm-type').value = widget ? widget.type : 'value';
+    document.getElementById('wm-label').value = widget ? widget.label : '';
+    document.getElementById('wm-addr').value = widget ? widget.addr : '';
+    document.getElementById('wm-addr2').value = widget ? widget.addr2 : '';
+    document.getElementById('wm-units').value = widget ? widget.units : '';
+    document.getElementById('wm-units2').value = widget ? widget.units2 : '';
+    document.getElementById('wm-sep').value = widget ? widget.sep : '/';
+    document.getElementById('wm-precision').value = widget && widget.precision != null ? widget.precision : 0;
+
+    onWidgetTypeChange();
+    openModal('widget-modal');
+    setTimeout(function () { document.getElementById('wm-label').focus(); }, 100);
+}
+
+function saveWidgetModal() {
+    var block = findBlock(modal.widgetBlockId);
+    if (!block) return;
+
+    var config = normalizeWidget({
+        id: modal.widgetId || genWidgetId(),
+        type: document.getElementById('wm-type').value,
+        addr: document.getElementById('wm-addr').value.trim(),
+        label: document.getElementById('wm-label').value.trim(),
+        units: document.getElementById('wm-units').value.trim(),
+        addr2: document.getElementById('wm-addr2').value.trim(),
+        units2: document.getElementById('wm-units2').value.trim(),
+        sep: document.getElementById('wm-sep').value.trim(),
+        precision: parseInt(document.getElementById('wm-precision').value, 10) || 0
+    });
+
+    if (modal.widgetId) {
+        for (var i = 0; i < block.widgets.length; i++) {
+            if (block.widgets[i].id === modal.widgetId) { block.widgets[i] = config; break; }
+        }
     } else {
         block.widgets.push(config);
     }
+
+    if (config.addr) state.knownAddrs[config.addr] = true;
+    if (config.addr2) state.knownAddrs[config.addr2] = true;
+    updateAddrDatalist();
+
     renderBlock(block);
     closeModal('widget-modal');
 }
 
 function deleteWidgetFromModal() {
-    var block = state.blocks.find(function(b) { return b.id === modalWidgetBlockId; });
-    if (!block || !modalWidgetId) return;
-    block.widgets = block.widgets.filter(function(w) { return w.id !== modalWidgetId; });
+    var block = findBlock(modal.widgetBlockId);
+    if (!block || !modal.widgetId) return;
+
+    var kept = [];
+    for (var i = 0; i < block.widgets.length; i++) {
+        if (block.widgets[i].id !== modal.widgetId) kept.push(block.widgets[i]);
+    }
+    block.widgets = kept;
+
     renderBlock(block);
     toast('Виджет удалён', 'info');
     closeModal('widget-modal');
 }
 
 function copyWidgetFromModal() {
-    var block = state.blocks.find(function(b) { return b.id === modalWidgetBlockId; });
-    if (!block || !modalWidgetId) return;
-    
-    var wIdx = block.widgets.findIndex(function(w) { return w.id === modalWidgetId; });
-    if (wIdx === -1) return;
-    
-    // Глубокое копирование конфига виджета
-    var copy = JSON.parse(JSON.stringify(block.widgets[wIdx]));
-    copy.id = genWidgetId();
-    
-    // Вставляем копию сразу после оригинала
-    block.widgets.splice(wIdx + 1, 0, copy);
-    renderBlock(block);
-    toast('Виджет скопирован', 'info');
-    closeModal('widget-modal');
-}
-// ============================================================
-// МЫШЬ: drag / resize с привязкой к сетке
-// ============================================================
-document.addEventListener('mousemove', function(e) {
-    if (blockDrag) {
-        var block = state.blocks.find(function(b) { return b.id === blockDrag.blockId; });
-        if (!block) return;
-        block.x = snap(Math.max(0, blockDrag.origX + e.clientX - blockDrag.startX));
-        block.y = snap(Math.max(0, blockDrag.origY + e.clientY - blockDrag.startY));
-        var el = document.getElementById(block.id);
-        if (el) { el.style.left = block.x + 'px'; el.style.top = block.y + 'px'; }
-    }
-    if (blockResize) {
-        var block = state.blocks.find(function(b) { return b.id === blockResize.blockId; });
-        if (!block) return;
-        block.w = snap(Math.max(140, blockResize.origW + e.clientX - blockResize.startX));
-        block.h = snap(Math.max(80, blockResize.origH + e.clientY - blockResize.startY));
-        var el = document.getElementById(block.id);
-        if (el) { el.style.width = block.w + 'px'; el.style.height = block.h + 'px'; }
-    }
-});
+    var block = findBlock(modal.widgetBlockId);
+    if (!block || !modal.widgetId) return;
 
-document.addEventListener('mouseup', function() {
-    if (blockDrag) {
-        var el = document.getElementById(blockDrag.blockId);
-        if (el) el.classList.remove('dragging-block');
-        blockDrag = null;
-    }
-    if (blockResize) { blockResize = null; }
-});
+    for (var i = 0; i < block.widgets.length; i++) {
+        if (block.widgets[i].id !== modal.widgetId) continue;
 
-// ============================================================
-// ОБНОВЛЕНИЕ ВСЕХ ВИДЖЕТОВ (используется из common.js)
-// ============================================================
-function updateAllWidgets() {
-    state.blocks.forEach(function(block) {
-        block.widgets.forEach(function(widget) {
-            var el = document.getElementById(widget.id);
-            if (el) updateWidgetContent(el, widget);
-        });
-    });
+        var copy = normalizeWidget(JSON.parse(JSON.stringify(block.widgets[i])));
+        copy.id = genWidgetId();
+        block.widgets.splice(i + 1, 0, copy);
+
+        renderBlock(block);
+        toast('Виджет скопирован', 'info');
+        closeModal('widget-modal');
+        return;
+    }
 }
 
-// ============================================================
-// ОПРОС СЕРВЕРА
-// ============================================================
+/* ============================================================
+   ИСТОЧНИК ДАННЫХ
+   ============================================================ */
 function openUrlModal() {
     document.getElementById('um-url').value = state.serverUrl;
     document.getElementById('um-interval').value = state.pollInterval;
     openModal('url-modal');
-    setTimeout(function() { document.getElementById('um-url').focus(); }, 100);
+    setTimeout(function () { document.getElementById('um-url').focus(); }, 100);
 }
-function openDataModal() {
-    var el = document.getElementById('data-modal-content');
-    if (state.opcData.length === 0) {
-        el.textContent = 'Нет данных';
-    } else {
-        el.textContent = JSON.stringify(state.opcData, null, 2);
-    }
-    openModal('data-modal');
-}
+
 function startUrlPolling() {
     var url = document.getElementById('um-url').value.trim();
-    var interval = parseInt(document.getElementById('um-interval').value) || 1000;
-    if (!url) { toast('Укажите URL', 'error'); return; }
+    var interval = parseInt(document.getElementById('um-interval').value, 10) || 1000;
 
-    stopUrlPolling();
-    state.serverUrl = url;
-    state.pollInterval = Math.max(200, interval);
-    setPollStatus('connected', url.replace(/^https?:\/\//, ''));
+    if (!url) {
+        toast('Укажите URL', 'error');
+        return;
+    }
 
-    var shortUrl = url.replace(/^https?:\/\//, '');
-    state.urlPollTimer = setInterval(createPollTick(url, function() {
-        setPollStatus('connected', shortUrl);
-    }), state.pollInterval);
-    // Первый тик сразу
-    createPollTick(url, function() {
-        setPollStatus('connected', shortUrl);
-    })();
-
+    startPolling(resolveServerUrl(url), interval);
     closeModal('url-modal');
     toast('Опрос запущен: ' + url, 'success');
 }
 
 function stopUrlPolling() {
-    clearInterval(state.urlPollTimer);
-    state.urlPollTimer = null;
-    state.serverUrl = '';
-    setPollStatus('', 'не подключено');
+    stopPolling();
 }
 
-// ============================================================
-// КОНФИГУРАЦИЯ
-// ============================================================
-function buildConfig() {
-    return {
-        version: 1,
-        serverUrl: state.serverUrl,
-        pollInterval: state.pollInterval,
-        blocks: state.blocks.map(function(b) {
-            return {
-                id: b.id, title: b.title,
-                headerColor: b.headerColor || null,
-                bodyColor: b.bodyColor || null,
-                x: b.x, y: b.y, w: b.w, h: b.h, z: b.z,
-                widgets: b.widgets.map(function(w) {
-                    return {
-                        id: w.id, type: w.type, addr: w.addr, label: w.label,
-                        units: w.units, addr2: w.addr2, units2: w.units2, sep: w.sep,
-                        precision: w.precision != null ? w.precision : 0,
-                    };
-                }),
-            };
-        }),
-    };
+function openDataModal() {
+    var content = document.getElementById('data-modal-content');
+    content.textContent = state.opcData.length === 0
+        ? 'Нет данных'
+        : JSON.stringify(state.opcData, null, 2);
+    openModal('data-modal');
 }
 
+/* ============================================================
+   ЭКСПОРТ / ИМПОРТ / ДЕПЛОЙ
+   ============================================================ */
 function exportDashboard() {
     var blob = new Blob([JSON.stringify(buildConfig(), null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'dashboard.json';
-    a.click();
+
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'dashboard.json';
+    link.click();
+
     URL.revokeObjectURL(url);
     toast('Конфиг экспортирован', 'success');
 }
@@ -524,93 +556,85 @@ function deployDashboard() {
         toast('Сначала подключитесь к источнику данных', 'error');
         return;
     }
-    var url = state.serverUrl.replace(/\/[^/]*$/, '') + '/save';
+    postDashboard(JSON.stringify(buildConfig(), null, 2));
+}
 
-    fetch(url, {
+function postDashboard(body) {
+    var headers = { 'Content-Type': 'application/json; charset=utf-8' };
+    var token = authToken();
+    if (token) headers['X-Auth-Token'] = token;
+
+    fetch(apiBase() + '/save', { method: 'POST', headers: headers, body: body })
+        .then(function (response) {
+            if (response.status === 401) {
+                // Токена нет или он устарел — просим пароль и повторяем.
+                setAuthToken('');
+                askPasswordAndSave(body);
+                return null;
+            }
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.text();
+        })
+        .then(function (text) {
+            if (text !== null) toast('Сохранено на сервере', 'success');
+        })
+        .catch(function (error) {
+            toast('Ошибка сохранения: ' + error.message, 'error');
+        });
+}
+
+function askPasswordAndSave(body) {
+    var password = prompt('Пароль редактора:');
+    if (password === null) return;
+
+    fetch(apiBase() + '/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify(buildConfig(), null, 2),
+        body: JSON.stringify({ password: password })
     })
-        .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-        .then(function() { toast('Деплой выполнен: ' + url, 'success'); })
-        .catch(function(err) { toast('Ошибка деплоя: ' + err.message, 'error'); });
+        .then(function (response) {
+            if (response.status === 429) throw new Error('Слишком много попыток, подождите несколько минут');
+            if (!response.ok) throw new Error('Неверный пароль');
+            return response.json();
+        })
+        .then(function (data) {
+            setAuthToken(data.token || '');
+            postDashboard(body);
+        })
+        .catch(function (error) {
+            toast(error.message, 'error');
+        });
 }
 
 function handleImport(event) {
     var file = event.target.files[0];
     if (!file) return;
+
     var reader = new FileReader();
-    reader.onload = function(e) {
-        try { importDashboard(JSON.parse(e.target.result)); }
-        catch (err) { toast('Ошибка парсинга JSON: ' + err.message, 'error'); }
+    reader.onload = function (e) {
+        try {
+            var count = applyConfig(JSON.parse(e.target.result));
+            toast('Загружено блоков: ' + count, 'success');
+        } catch (error) {
+            toast('Ошибка импорта: ' + error.message, 'error');
+        }
     };
     reader.readAsText(file);
+
     event.target.value = '';
 }
 
-function parseWidgetConfig(w) {
-    return {
-        id: w.id, type: w.type || 'value', addr: w.addr || '',
-        label: w.label || '', units: w.units || '',
-        addr2: w.addr2 || '', units2: w.units2 || '', sep: w.sep || '/',
-        precision: w.precision != null ? w.precision : 0,
-    };
-}
-
-function importDashboard(config) {
-    if (!config || !Array.isArray(config.blocks)) {
-        toast('Неверный формат конфигурации', 'error');
-        return;
-    }
-    state.blocks.forEach(function(b) { var el = document.getElementById(b.id); if (el) el.remove(); });
-    state.blocks = [];
-    var maxBN = 0, maxWN = 0;
-
-    config.blocks.forEach(function(b) {
-        var block = {
-            id: b.id, title: b.title || 'Без названия',
-            headerColor: b.headerColor || null,
-            bodyColor: b.bodyColor || null,
-            x: snap(b.x != null ? b.x : 40), y: snap(b.y != null ? b.y : 40),
-            w: snap(b.w || 320), h: snap(b.h || 200), z: b.z || 1,
-            widgets: (b.widgets || []).map(function(w) {
-                if (w.addr) state.knownAddrs.add(w.addr);
-                if (w.addr2) state.knownAddrs.add(w.addr2);
-                var n = parseInt(w.id.replace('widget-', ''));
-                if (n > maxWN) maxWN = n;
-                return parseWidgetConfig(w);
-            }),
-        };
-        var n = parseInt(block.id.replace('block-', ''));
-        if (n > maxBN) maxBN = n;
-        state.blocks.push(block);
-        renderBlock(block);
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+fetch('dashboard.json', { cache: 'no-store' })
+    .then(function (response) {
+        if (!response.ok) throw new Error('не найден');
+        return response.json();
+    })
+    .then(function (config) {
+        applyConfig(config);
+    })
+    .catch(function (error) {
+        toast('dashboard.json не загружен: ' + error.message, 'error');
     });
-
-    state.nextBlockId = maxBN + 1;
-    state.nextWidgetId = maxWN + 1;
-    updateAddrDatalist();
-    updateAllWidgets();
-
-    if (config.serverUrl) {
-        state.serverUrl = config.serverUrl;
-        state.pollInterval = config.pollInterval || 1000;
-        var shortUrl = config.serverUrl.replace(/^https?:\/\//, '');
-        setPollStatus('connected', shortUrl);
-        state.urlPollTimer = setInterval(createPollTick(config.serverUrl, function() {
-            setPollStatus('connected', shortUrl);
-        }), state.pollInterval);
-        createPollTick(config.serverUrl, function() {
-            setPollStatus('connected', shortUrl);
-        })();
-    }
-    toast('Загружено: ' + config.blocks.length + ' блоков', 'success');
-}
-
-// ============================================================
-// ЗАГРУЗКА КОНФИГА ПРИ СТАРТЕ
-// ============================================================
-fetch('dashboard.json')
-    .then(function(r) { if (!r.ok) throw new Error('не найден'); return r.json(); })
-    .then(function(config) { importDashboard(config); })
-    .catch(function() { setPollStatus('', 'не подключено'); });

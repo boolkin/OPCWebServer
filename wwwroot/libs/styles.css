@@ -1,98 +1,112 @@
-*, *::before, *::after { box-sizing: border-box; }
+﻿*, *::before, *::after { box-sizing: border-box; }
 
-/* ======================== ТЕМЫ ======================== */
+/* ======================== ТЕМЫ ========================
+   Нейтральная схема: серый фон, синий акцент.
+   Тёмная — как в обычных редакторах, светлая — как в документации.
+   ====================================================== */
 :root, [data-theme="dark"] {
-    --bg: #080c0a;
-    --surface: #0e1512;
-    --card: #141e19;
-    --panel: #182520;
-    --border: #1f3129;
-    --border-light: #2a4038;
-    --accent: #00e676;
-    --accent-dim: #00a854;
-    --accent-bg: rgba(0,230,118,0.08);
-    --danger: #ff5252;
-    --danger-bg: rgba(255,82,82,0.12);
-    --warn: #ffab40;
-    --info: #40c4ff;
-    --muted: #4d6b5c;
-    --fg: #d4e5da;
-    --fg-dim: #8fa898;
-    --hover-bg: rgba(255,255,255,0.06);
-    --shadow-sm: 0 4px 24px rgba(0,0,0,0.4);
-    --shadow-md: 0 6px 32px rgba(0,0,0,0.6);
-    --shadow-lg: 0 12px 48px rgba(0,230,118,0.12);
-    --shadow-modal: 0 16px 64px rgba(0,0,0,0.6);
-    --shadow-toast: 0 4px 20px rgba(0,0,0,0.5);
-    --backdrop: rgba(0,0,0,0.7);
-    --grid-dot: rgba(0,230,118,0.045);
-    --grid-line: rgba(0,230,118,0.025);
-    --glow-accent: 0 0 6px rgba(0,230,118,0.5);
-    --glow-danger: 0 0 6px rgba(255,82,82,0.5);
-    --toast-success-bg: #0e2a18;
-    --toast-success-border: #00a854;
-    --toast-success-fg: #00e676;
-    --toast-error-bg: #2a0e0e;
-    --toast-error-border: #c62828;
-    --toast-error-fg: #ff5252;
-    --toast-info-bg: #0e1a2a;
-    --toast-info-border: #1565c0;
-    --toast-info-fg: #40c4ff;
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --card: #161b22;
+  --panel: #1c2128;
+  --border: #30363d;
+  --border-light: #484f58;
+  --accent: #2f81f7;
+  --accent-dim: #1f6feb;
+  --accent-bg: rgba(47,129,247,0.15);
+  --accent-fg: #ffffff;
+  --danger: #f85149;
+  --danger-bg: rgba(248,81,73,0.15);
+  --warn: #d29922;
+  --info: #58a6ff;
+  --muted: #6e7681;
+  --fg: #e6edf3;
+  --fg-dim: #9198a1;
+  --hover-bg: rgba(177,186,196,0.12);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.45);
+  --shadow-md: 0 4px 14px rgba(0,0,0,0.55);
+  --shadow-lg: 0 8px 28px rgba(0,0,0,0.65);
+  --shadow-modal: 0 16px 48px rgba(0,0,0,0.7);
+  --shadow-toast: 0 4px 16px rgba(0,0,0,0.55);
+  --backdrop: rgba(1,4,9,0.7);
+  --grid-dot: rgba(230,237,243,0.05);
+  --grid-line: rgba(230,237,243,0.035);
+  --glow-accent: 0 0 0 3px rgba(47,129,247,0.18);
+  --glow-danger: 0 0 0 3px rgba(248,81,73,0.18);
+  --toast-success-bg: #12261a;
+  --toast-success-border: #2ea043;
+  --toast-success-fg: #3fb950;
+  --toast-error-bg: #2d1214;
+  --toast-error-border: #f85149;
+  --toast-error-fg: #ff7b72;
+  --toast-info-bg: #0d1f3c;
+  --toast-info-border: #1f6feb;
+  --toast-info-fg: #58a6ff;
 }
 
 [data-theme="light"] {
-    --bg: #eae8e2;
-    --surface: #ddd9d0;
+    color-scheme: light;
+    --bg: #f6f8fa;
+    --surface: #ffffff;
     --card: #ffffff;
-    --panel: #f2f0ea;
-    --border: #cbc7bc;
-    --border-light: #b8b3a8;
-    --accent: #1a7a42;
-    --accent-dim: #146334;
-    --accent-bg: rgba(26,122,66,0.08);
-    --danger: #c62828;
-    --danger-bg: rgba(198,40,40,0.08);
-    --warn: #e65100;
-    --info: #1565c0;
-    --muted: #8a857a;
-    --fg: #2a2820;
-    --fg-dim: #6a665e;
-    --hover-bg: rgba(0,0,0,0.04);
-    --shadow-sm: 0 4px 24px rgba(0,0,0,0.06);
-    --shadow-md: 0 6px 32px rgba(0,0,0,0.08);
-    --shadow-lg: 0 12px 48px rgba(26,122,66,0.12);
-    --shadow-modal: 0 16px 64px rgba(0,0,0,0.12);
-    --shadow-toast: 0 4px 20px rgba(0,0,0,0.1);
-    --backdrop: rgba(0,0,0,0.25);
-    --grid-dot: rgba(26,122,66,0.1);
-    --grid-line: rgba(26,122,66,0.06);
-    --glow-accent: 0 0 6px rgba(26,122,66,0.35);
-    --glow-danger: 0 0 6px rgba(198,40,40,0.35);
-    --toast-success-bg: #e8f5e9;
-    --toast-success-border: #a5d6a7;
-    --toast-success-fg: #2e7d32;
-    --toast-error-bg: #ffebee;
-    --toast-error-border: #ef9a9a;
-    --toast-error-fg: #c62828;
-    --toast-info-bg: #e3f2fd;
-    --toast-info-border: #90caf9;
-    --toast-info-fg: #1565c0;
+    --panel: #f6f8fa;
+    --border: #d0d7de;
+    --border-light: #afb8c1;
+    --accent: #0969da;
+    --accent-dim: #0550ae;
+    --accent-bg: rgba(9,105,218,0.10);
+    --accent-fg: #ffffff;
+    --danger: #cf222e;
+    --danger-bg: rgba(207,34,46,0.08);
+    --warn: #9a6700;
+    --info: #0969da;
+    --muted: #6e7781;
+    --fg: #1f2328;
+    --fg-dim: #59636e;
+    --hover-bg: rgba(208,215,222,0.32);
+    --shadow-sm: 0 1px 3px rgba(31,35,40,0.12);
+    --shadow-md: 0 4px 14px rgba(31,35,40,0.14);
+    --shadow-lg: 0 8px 28px rgba(31,35,40,0.18);
+    --shadow-modal: 0 16px 48px rgba(31,35,40,0.2);
+    --shadow-toast: 0 4px 16px rgba(31,35,40,0.15);
+    --backdrop: rgba(31,35,40,0.35);
+    --grid-dot: rgba(31,35,40,0.08);
+    --grid-line: rgba(31,35,40,0.05);
+    --glow-accent: 0 0 0 3px rgba(9,105,218,0.12);
+    --glow-danger: 0 0 0 3px rgba(207,34,46,0.12);
+    --toast-success-bg: #dafbe1;
+    --toast-success-border: #2da44e;
+    --toast-success-fg: #116329;
+    --toast-error-bg: #ffebe9;
+    --toast-error-border: #cf222e;
+    --toast-error-fg: #a40e26;
+    --toast-info-bg: #ddf4ff;
+    --toast-info-border: #0969da;
+    --toast-info-fg: #0550ae;
 }
 
 /* ======================== БАЗОВЫЕ ======================== */
 body {
     margin: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope', 'Segoe UI', sans-serif;
     background: var(--bg);
     color: var(--fg);
     overflow: hidden;
     height: 100vh;
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; border: 2px solid var(--bg); }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* Утилиты (используются в разметке) */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-3 { gap: 12px; }
+.flex-1 { flex: 1 1 auto; }
+.font-sans { font-family: 'Manrope', 'Segoe UI', sans-serif; }
 
 /* ======================== ТУЛБАР ======================== */
 .toolbar {
@@ -112,16 +126,16 @@ body {
     align-items: center;
     gap: 8px;
 }
-.toolbar-logo-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
+.toolbar-logo-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+    border-radius: 4px;
 }
 .toolbar-logo-text {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
     color: var(--fg-dim);
 }
@@ -140,18 +154,19 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 14px;
+    padding: 6px 12px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 6px;
     color: var(--fg-dim);
-    font-family: 'Manrope', sans-serif;
+    font-family: inherit;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
     white-space: nowrap;
 }
+a.toolbar-btn { text-decoration: none; }
 .toolbar-btn:hover {
     background: var(--hover-bg);
     border-color: var(--border-light);
@@ -162,7 +177,6 @@ body {
     border-color: var(--accent-dim);
     color: var(--accent);
 }
-.toolbar-btn i { font-size: 11px; }
 
 /* Статус подключения */
 .poll-status {
@@ -178,7 +192,7 @@ body {
     height: 7px;
     border-radius: 50%;
     background: var(--muted);
-    transition: all 0.3s;
+    transition: background 0.3s, box-shadow 0.3s;
 }
 .poll-dot.connected {
     background: var(--accent);
@@ -188,25 +202,28 @@ body {
     background: var(--danger);
     box-shadow: var(--glow-danger);
 }
+.poll-dot.warn {
+    background: var(--warn);
+    box-shadow: 0 0 0 3px rgba(210,153,34,0.18);
+}
 
 /* ======================== ОСНОВНАЯ ОБЛАСТЬ ======================== */
 .dashboard-main {
     overflow: auto;
-    overflow-x: scroll;
     height: calc(100vh - 48px);
 }
 
-/* ======================== КАНВАС (СЕТКА) ======================== */
+/* Сетка только линиями 25px: точки каждые 5px на площади 4000x3000
+   слишком дорого перерисовывать на слабой машине. */
 #dashboard-canvas {
     position: relative;
     min-width: 4000px;
     min-height: 3000px;
     background-color: var(--bg);
     background-image:
-        radial-gradient(circle, var(--grid-dot) 1px, transparent 1px),
         linear-gradient(var(--grid-line) 1px, transparent 1px),
         linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 5px 5px, 25px 25px, 25px 25px;
+    background-size: 25px 25px, 25px 25px;
 }
 
 /* ======================== БЛОК ======================== */
@@ -234,8 +251,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 10px;
-    background: var(--surface);
+    padding: 4px 10px;
+    background: var(--panel);
     border-bottom: 1px solid var(--border);
     border-radius: 6px 6px 0 0;
     cursor: grab;
@@ -248,7 +265,7 @@ body {
     font-size: 11px;
     font-weight: 600;
     color: var(--fg-dim);
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
@@ -261,14 +278,14 @@ body {
     border: none;
     color: var(--muted);
     cursor: pointer;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 3px;
+    border-radius: 4px;
     font-size: 10px;
-    transition: all 0.15s;
+    transition: background 0.15s, color 0.15s;
 }
 .block-actions button:hover { color: var(--fg); background: var(--hover-bg); }
 .block-actions button.btn-del:hover { color: var(--danger); background: var(--danger-bg); }
@@ -297,7 +314,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    transition: all 0.15s;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
     flex-shrink: 0;
 }
 .add-widget-btn:hover {
@@ -308,12 +325,12 @@ body {
 
 /* ======================== ВИДЖЕТ ======================== */
 .widget {
-    width: 100px;
+    width: 90px;
     height: 40px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 4px;
-    padding: 0px 4px;
+    padding: 0 4px;
     cursor: pointer;
     overflow: hidden;
     display: flex;
@@ -322,9 +339,9 @@ body {
     justify-content: center;
     text-align: center;
     flex-shrink: 0;
-    transition: border-color 0.15s, background 0.15s;
+    transition: border-color 0.15s, background 0.15s, opacity 0.2s;
     position: relative;
-    gap: 5px;
+    gap: 4px;
 }
 .widget:hover {
     border-color: var(--border-light);
@@ -332,28 +349,29 @@ body {
 }
 .widget.widget-dragging { opacity: 0.3; }
 
+/* Данные устарели: OPC-связи нет, значение последнее известное */
+.widget.stale { opacity: 0.55; }
+
 .widget-label {
     font-size: 13px;
-    font-weight: 300;
+    font-weight: 400;
     color: var(--fg);
     line-height: 16px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
-    
 }
 .widget-value {
     font-family: 'JetBrains Mono', monospace;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 14px;
     color: var(--fg);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
-    margin-top:0px;
 }
 .widget-value .units {
     font-size: 10px;
@@ -365,6 +383,13 @@ body {
     color: var(--muted);
     margin: 0 2px;
 }
+.widget.dual {
+    width: 120px;
+}
+
+/* В просмотре блоки и виджеты не интерактивны */
+body.viewer .block-header,
+body.viewer .widget { cursor: default; }
 
 /* Индикаторы вставки при drag */
 .widget.insert-before::before {
@@ -388,7 +413,7 @@ body {
 .resize-handle {
     position: absolute;
     right: 0; bottom: 0;
-    width: 14px; height: 14px;
+    width: 16px; height: 16px;
     cursor: nwse-resize;
     z-index: 2;
 }
@@ -408,28 +433,33 @@ body {
     position: fixed;
     inset: 0;
     background: var(--backdrop);
-    backdrop-filter: blur(4px);
     z-index: 10000;
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s;
+    transition: opacity 0.15s;
 }
 .modal-overlay.active { opacity: 1; pointer-events: auto; }
 .modal-box {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 8px;
     padding: 24px;
     min-width: 380px;
     max-width: 460px;
     box-shadow: var(--shadow-modal);
-    transform: translateY(10px) scale(0.97);
-    transition: transform 0.2s;
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.15s;
 }
 .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+.modal-box-wide {
+    max-width: 600px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
 .modal-title {
     font-size: 15px;
     font-weight: 700;
@@ -450,33 +480,52 @@ body {
 .modal-field select {
     width: 100%;
     padding: 8px 10px;
-    background: var(--surface);
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 5px;
     color: var(--fg);
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 .modal-field input:focus,
-.modal-field select:focus { border-color: var(--accent); }
+.modal-field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+}
 .modal-field select { cursor: pointer; }
 .modal-field select option { background: var(--surface); color: var(--fg); }
-.modal-btns { display: flex; gap: 8px; margin-top: 20px; }
+
+/* Строка выбора цвета */
+.color-row { display: flex; gap: 12px; }
+.color-cell { flex: 1; }
+.color-line { display: flex; gap: 6px; align-items: center; }
+.color-input {
+    width: 40px;
+    height: 36px;
+    padding: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+.color-reset { padding: 8px; font-size: 11px; flex: 1; }
+
+.modal-btns { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
 .modal-btns button {
-    flex: 1;
+    flex: 0 1 auto;
     padding: 9px 16px;
     border-radius: 6px;
     border: none;
-    font-family: 'Manrope', sans-serif;
+    font-family: inherit;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: filter 0.15s, background 0.15s, color 0.15s;
 }
-.btn-primary { background: var(--accent); color: var(--bg); }
-.btn-primary:hover { filter: brightness(1.15); }
+.btn-primary { background: var(--accent); color: var(--accent-fg); }
+.btn-primary:hover { filter: brightness(1.12); }
 .btn-secondary { background: var(--border); color: var(--fg-dim); }
 .btn-secondary:hover { background: var(--border-light); color: var(--fg); }
 .btn-danger { background: var(--danger-bg); color: var(--danger); }
@@ -497,47 +546,25 @@ body {
     font-size: 12px;
     font-weight: 500;
     box-shadow: var(--shadow-toast);
-    animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in forwards;
-    animation-delay: 0s, 2.5s;
+    animation: toastIn 0.25s ease-out, toastOut 0.25s ease-in forwards;
+    animation-delay: 0s, 2.6s;
     max-width: 320px;
 }
 .toast-success { background: var(--toast-success-bg); border: 1px solid var(--toast-success-border); color: var(--toast-success-fg); }
 .toast-error { background: var(--toast-error-bg); border: 1px solid var(--toast-error-border); color: var(--toast-error-fg); }
 .toast-info { background: var(--toast-info-bg); border: 1px solid var(--toast-info-border); color: var(--toast-info-fg); }
-@keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(30px); } }
+@keyframes toastIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(24px); } }
 
 /* ======================== ПАНЕЛЬ ДАННЫХ ======================== */
-.data-panel {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    max-height: 180px;
-    overflow: auto;
-    z-index: 5000;
-    transition: transform 0.3s;
-    transform: translateY(calc(100% - 32px));
+.data-modal-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 12px;
 }
-.data-panel.open { transform: translateY(0); }
-.data-panel-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 16px;
-    cursor: pointer;
-    user-select: none;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    position: sticky;
-    top: 0;
-    background: var(--surface);
-    z-index: 1;
-}
-.data-panel-toggle:hover { color: var(--fg-dim); }
+
 .data-panel-content {
     padding: 8px 16px;
     font-family: 'JetBrains Mono', monospace;
@@ -551,25 +578,43 @@ body {
 #import-input { display: none; }
 
 /* ======================== ИНДИКАТОР BOOL ======================== */
+/* Логический виджет: точка и подпись в одну строку по центру.
+   Без flex у span-точки не работают width/height и она схлопывается в ноль. */
+.widget.bool-widget .widget-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
 .bool-indicator {
-    width: 8px;
-    height: 8px;
+    display: inline-block;
+    vertical-align: middle;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     flex-shrink: 0;
-    transition: background 0.3s, box-shadow 0.3s;
+    transition: background 0.2s, box-shadow 0.2s;
 }
 .bool-on {
-    background: var(--accent);
-    box-shadow: 0 0 6px var(--glow-accent);
+    background: #3fb950;
+    box-shadow: 0 0 0 3px rgba(63,185,80,0.18);
 }
 .bool-off {
-    background: var(--danger);
-    box-shadow: 0 0 6px var(--glow-danger);
+    background: var(--muted);
 }
+.bool-text { font-size: 13px; line-height: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+.icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    display: inline-block;
 }

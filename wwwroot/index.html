@@ -3,43 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>АОМ Монитор</title>
-<script src="libs/tw.js"></script>
-<link href="libs/css2.css" rel="stylesheet">
-<link rel="stylesheet" href="libs/all.min.css">
+<meta name="color-scheme" content="dark light">
+<title>OPC Web</title>
+<link rel="icon" type="image/svg+xml" id="favicon" href="favicon.svg">
 <link rel="stylesheet" href="libs/styles.css">
-<script>
-tailwind.config = { theme: { extend: { fontFamily: {
-    mono: ['"JetBrains Mono"', 'monospace'],
-    sans: ['"Manrope"', 'sans-serif'],
-}}}};
-</script>
-<style>
-.viewer-block .block-header { cursor: default; }
-.viewer-widget { cursor: default; }
-</style>
+<link rel="stylesheet" href="libs/fonts.css">
 </head>
-<body class="font-sans">
-
+<body class="font-sans viewer">
+<!-- SVG Sprite -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+  </symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+  </symbol>
+    <symbol id="icon-pen-to-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+  </symbol>
+</svg>
 <!-- Тулбар -->
 <header class="toolbar">
     <div class="flex items-center gap-3">
         <div class="toolbar-logo">
-            <div class="toolbar-logo-dot"></div>
-            <span class="toolbar-logo-text">OPC Dashboard</span>
+            <img class="toolbar-logo-icon" src="favicon.svg" alt="">
+            <span class="toolbar-logo-text">OPC Web</span>
         </div>
         <div class="poll-status" id="poll-status">
             <div class="poll-dot" id="poll-dot"></div>
-            <span id="poll-label">не подключено</span>
+            <span id="poll-label">подключение…</span>
         </div>
     </div>
     <div class="toolbar-actions">
         <button class="toolbar-btn" onclick="toggleTheme()" title="Переключить тему">
-            <i class="fas fa-sun" id="theme-icon"></i>
+            <svg class="icon" id="theme-icon"><use href="#icon-sun"></use></svg>
         </button>
         <div class="toolbar-sep"></div>
         <a href="#" onclick="openEditor(event)" class="toolbar-btn" title="Открыть редактор" style="text-decoration:none;">
-            <i class="fas fa-pen-to-square"></i> Редактор
+            <svg class="icon"><use href="#icon-pen-to-square"></use></svg> Редактор
         </a>
     </div>
 </header>
@@ -54,16 +55,5 @@ tailwind.config = { theme: { extend: { fontFamily: {
 
 <script src="libs/common.js"></script>
 <script src="libs/viewer.js"></script>
-<script>
-function openEditor(e) {
-    e.preventDefault();
-    var pwd = prompt('Введите пароль:');
-    if (pwd === '12345') {
-        window.location.href = 'editor.html';
-    } else if (pwd !== null) {
-        toast('Неверный пароль', 'error');
-    }
-}
-</script>
 </body>
 </html>
