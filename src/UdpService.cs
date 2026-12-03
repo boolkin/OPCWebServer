@@ -91,8 +91,7 @@ namespace OPCWebServer
                 _disposed = true;
                 try { _client.Close(); }
                 catch (Exception) { }
-                try { _client.Dispose(); }
-                catch (Exception) { }
+                
             }
         }
     }

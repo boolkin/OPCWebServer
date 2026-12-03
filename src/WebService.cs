@@ -4,7 +4,6 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace OPCWebServer
 {
@@ -35,7 +34,8 @@ namespace OPCWebServer
 
         private HttpListener _listener;
         private CancellationTokenSource _cts;
-        private Task _loop;
+        // было: private Task _loop;
+        private Thread _loop;
         private string _root;
         private string _allowedOrigin = "*";
         private Func<string> _tagsJson;
@@ -101,54 +101,55 @@ namespace OPCWebServer
             _listener = listener;
             _cts = new CancellationTokenSource();
             _listening = true;
-            _loop = Task.Run(new Func<Task>(ListenLoop));
-
+CancellationToken token = _cts.Token;
+_loop = new Thread(delegate () { ListenLoop(listener, token); });
+_loop.IsBackground = true;
+_loop.Name = "HTTP-Listen";
+_loop.Start();
             Log.Info("Веб-сервер слушает " + prefix + " (каталог: " + _root + ")");
             return true;
         }
 
-        public void Stop()
-        {
-            CancellationTokenSource cts;
-            HttpListener listener;
-            Task loop;
+public void Stop()
+{
+    CancellationTokenSource cts;
+    HttpListener listener;
+    Thread loop;                        // было: Task loop;
 
-            lock (_sync)
-            {
-                cts = _cts;
-                listener = _listener;
-                loop = _loop;
-                _cts = null;
-                _listener = null;
-                _loop = null;
-                _listening = false;
-            }
+    lock (_sync)
+    {
+        cts = _cts;
+        listener = _listener;
+        loop = _loop;
+        _cts = null;
+        _listener = null;
+        _loop = null;
+        _listening = false;
+    }
 
-            if (cts != null)
-            {
-                try { cts.Cancel(); }
-                catch (Exception) { }
-            }
+    if (cts != null)
+    {
+        try { cts.Cancel(); }
+        catch (Exception) { }
+    }
 
-            if (listener != null)
-            {
-                try { listener.Abort(); }
-                catch (Exception) { }
-            }
+    if (listener != null)
+    {
+        try { listener.Abort(); }
+        catch (Exception) { }
+    }
 
-            bool finished = true;
-            if (loop != null)
-            {
-                try { finished = loop.Wait(3000); }
-                catch (Exception) { finished = true; }
-            }
+    bool finished = true;
+    if (loop != null)
+    {
+        try { finished = loop.Join(3000); }   // было: loop.Wait(3000)
+        catch (Exception) { finished = true; }
+    }
 
-            if (listener != null) TryClose(listener);
+    if (listener != null) TryClose(listener);
 
-            // CTS освобождаем только если цикл гарантированно завершился:
-            // иначе обращение к токену из живого цикла бросит ObjectDisposedException.
-            if (cts != null && finished) cts.Dispose();
-        }
+    if (cts != null && finished) cts.Dispose();
+}
 
         public void Dispose()
         {
@@ -157,18 +158,16 @@ namespace OPCWebServer
             // выполняться и обращаться к нему. Сам объект соберёт GC.
         }
 
-        private async Task ListenLoop()
+        private void ListenLoop(HttpListener listener, CancellationToken token)
         {
-            HttpListener listener = _listener;
-            CancellationToken token = _cts.Token;
-
             while (!token.IsCancellationRequested)
             {
                 HttpListenerContext context;
                 try
                 {
-                    context = await listener.GetContextAsync().ConfigureAwait(false);
+                    context = listener.GetContext();   // блокирующий приём, .NET 2.0+
                 }
+                // ...все catch-блоки и остальное тело — без изменений
                 catch (ObjectDisposedException) { break; }
                 catch (InvalidOperationException) { break; }
                 catch (HttpListenerException)
